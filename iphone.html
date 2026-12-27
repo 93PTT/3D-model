@@ -135,6 +135,15 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
 #viewRail button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--panel)}
 .mobile-mode #viewRail{right:max(8px,env(safe-area-inset-right));gap:4px}
 .landscape-rotated #viewRail{right:max(8px,env(safe-area-inset-bottom))}
+.mobile-mode #viewRail{right:max(8px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);gap:3px;max-height:calc(100% - 12px);overflow-y:auto;scrollbar-width:none}
+.mobile-mode #viewRail::-webkit-scrollbar{display:none}
+.mobile-mode #viewRail button{min-height:25px;padding:3px 6px;font-size:11px;line-height:1.4;box-shadow:none;flex:none}
+.landscape-rotated #viewRail{right:max(8px,env(safe-area-inset-bottom))}
+#colorDock{position:absolute;z-index:2;top:8px;left:calc(var(--rail, 200px) + (100% - var(--rail, 200px) - 64px)/2);transform:translateX(-50%);padding:5px 9px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+#colorDock #sw{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;width:auto;padding:2px}
+#colorDock #sw button{width:21px;height:21px;min-height:0;padding:0;flex:none}
+.landscape-rotated #colorDock{top:max(8px,env(safe-area-inset-right))}
+.landscape-rotated #viewRail{max-height:calc(100% - 16px)}
 </style>
 </head>
 <body>
@@ -150,9 +159,6 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
   <button id="mobileInfo" aria-expanded="false">Thông tin</button>
   </div>
   <div id="tools">
-  <div class="row"><button id="fit">Vừa màn hình</button><button id="home">Mặc định</button></div>
-  <div class="row three"><button id="edge" aria-pressed="false">Cạnh</button><button id="wire" aria-pressed="false">Lưới</button><button id="spin" aria-pressed="false">Xoay</button></div>
-  <div id="sw" aria-label="Màu vật thể"></div>
   <hr>
   <span id="name"></span>
   <dl>
@@ -164,7 +170,13 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
   </div>
   <div id="help">Chuột trái: xoay<br>Chuột phải / giữa: di chuyển góc nhìn<br>Shift + kéo: di chuyển vật thể<br>Con lăn: thu phóng</div>
 </aside>
+<div id="colorDock" aria-label="Bảng màu"><div id="sw" aria-label="Màu vật thể"></div></div>
 <nav id="viewRail" aria-label="Góc nhìn 3D">
+  <button id="fit">Vừa màn hình</button>
+  <button id="home">Mặc định</button>
+  <button id="edge" aria-pressed="false">Cạnh</button>
+  <button id="wire" aria-pressed="false">Lưới</button>
+  <button id="spin" aria-pressed="false">Xoay</button>
   <button data-v="0,0,1">Trước</button>
   <button data-v="0,0,-1">Sau</button>
   <button data-v="0,1,0.001">Trên</button>
