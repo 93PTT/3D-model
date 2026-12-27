@@ -43,91 +43,14 @@ hr{width:100%;border:0;border-top:1px solid var(--line);margin:0}
 #axes{position:absolute;left:210px;bottom:10px;pointer-events:none}
 .hide #side{display:none}.hide #view{left:0}.hide #toggle{left:8px}.hide #axes{left:10px}
 #drop{position:absolute;inset:10px;border:2px dashed var(--accent);border-radius:14px;display:none;place-items:center;font-size:18px;background:var(--panel);z-index:5}
-@media(max-width:700px){#view{left:0;bottom:45%}#side{width:auto;right:0;top:55%;border-right:0;border-top:1px solid var(--line)}#toggle{left:8px}#axes,#help{display:none}.hide #view{bottom:0}}
-#mobileMode{border:1px solid var(--line);color:var(--accent);font-weight:600}
+
 #brand{display:flex;align-items:center;gap:9px;padding:4px 0 10px;color:var(--ink);font-weight:600;line-height:1.2}
-#brandMark{width:42px;height:42px;flex:none;object-fit:cover;border-radius:20.5%;filter:drop-shadow(0 2px 3px #17365025)}
+#brandMark{width:42px;height:42px;flex:none;object-fit:cover;border-radius:20.5%}
 #brand small{display:block;font-size:10px;letter-spacing:1.5px;color:var(--mute);margin-top:3px}
-#tools{display:flex;flex-direction:column;gap:8px}
-#mobileInfo,#rotateHint,#touchMove{display:none}
-html.mobile-mode-root{padding:0}
-body.mobile-mode{height:100dvh;position:relative;overflow:hidden}
-.mobile-mode #view,.mobile-mode.hide #view{inset:0}
-.mobile-mode #side,.mobile-mode.hide #side{display:block;position:absolute;inset:0;width:auto;padding:0;background:none;border:0;overflow:visible;pointer-events:none}
-.mobile-mode #side > *{pointer-events:auto}
-.mobile-mode #open,.mobile-mode #mobileMode,.mobile-mode #mobileInfo,.mobile-mode #tools,.mobile-mode #name,.mobile-mode #side dl,.mobile-mode #help,.mobile-mode #touchMove{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 14px #13283d22}
-.mobile-mode #open{top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));background:#c2500a;color:white;padding:8px 12px}
-.mobile-mode #brand{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:2px 8px 2px 2px;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:11px;height:38px}
-.mobile-mode #brandMark{width:32px;height:32px}
-.mobile-mode #brand small{display:none}
-.mobile-mode #open{left:calc(max(10px,env(safe-area-inset-left)) + 145px);height:38px}
-.mobile-mode #mobileMode{top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));padding:8px 12px}
-.mobile-mode #mobileInfo{display:block;top:max(8px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 92px);padding:8px 12px}
-.mobile-mode #name,.mobile-mode #side dl,.mobile-mode #help,.mobile-mode #side hr{display:none}
-.mobile-mode.info-open #side dl{display:grid;top:55px;right:max(10px,env(safe-area-inset-right));padding:12px;min-width:150px}
-.mobile-mode.info-open #help{display:block;top:55px;right:calc(max(10px,env(safe-area-inset-right)) + 165px);padding:12px;margin:0;max-width:190px}
-.mobile-mode #tools{display:flex;flex-direction:row;align-items:center;gap:7px;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));padding:6px 8px;overflow-x:auto;scrollbar-width:thin}
-.mobile-mode #tools .row{display:flex;gap:4px;flex-shrink:0}
-.mobile-mode #tools button{min-height:34px;padding:5px 9px}
-.mobile-mode #sw{gap:8px;flex-shrink:0}
-.mobile-mode #sw button{min-height:22px;width:22px;padding:0}
-.mobile-mode #touchMove{display:block;flex-shrink:0}
-.mobile-mode #toggle{display:none}
-.mobile-mode #axes{display:block;left:max(12px,env(safe-area-inset-left));bottom:55px}
-.mobile-mode #rotateHint{display:none}
-@media(orientation:portrait){
- .mobile-mode #rotateHint{display:block;position:absolute;z-index:3;top:56px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:20px;background:var(--panel);color:var(--mute);pointer-events:none;white-space:nowrap;font-size:12px}
-}
-@media(max-height:430px) and (orientation:landscape){
- .mobile-mode #axes{width:52px;height:52px;bottom:48px}
- .mobile-mode #tools{bottom:max(5px,env(safe-area-inset-bottom))}
-}
-@media(max-width:540px){
- .mobile-mode #brandText{display:none}
- .mobile-mode #brand{padding:2px}
- .mobile-mode #open{left:calc(max(10px,env(safe-area-inset-left)) + 46px)}
-}
 #mobileHeader{display:contents}
-.mobile-mode #mobileHeader{display:flex;position:absolute;z-index:3;align-items:center;gap:7px;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));pointer-events:none}
-.mobile-mode #mobileHeader > *{position:static;pointer-events:auto;height:38px}
-.mobile-mode #mobileInfo{display:block;margin-left:auto}
-.mobile-mode #brand{display:flex;flex-shrink:0;padding:2px 8px 2px 2px}
-.mobile-mode #brandText{display:inline}
-.mobile-mode #tools{z-index:2;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;overflow:visible;padding:5px;bottom:max(6px,env(safe-area-inset-bottom))}
-.mobile-mode #tools .row{display:flex;flex-shrink:0}
-.mobile-mode #tools button{min-height:30px;padding:4px 7px;font-size:12px}
-.mobile-mode #tools #sw button{min-height:22px;padding:0}
-.mobile-mode #rotateHint{display:none!important}
-.mobile-mode #axes{bottom:80px}
-html.landscape-root{padding:0;overflow:hidden}
-body.mobile-mode.landscape-rotated{position:fixed;top:0;left:100vw;width:100dvh;height:100vw;transform:rotate(90deg);transform-origin:top left}
-.landscape-rotated #mobileHeader{top:max(6px,env(safe-area-inset-right));left:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-bottom))}
-.landscape-rotated #tools{bottom:max(6px,env(safe-area-inset-left));left:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-bottom))}
-.landscape-rotated #axes{left:max(10px,env(safe-area-inset-top))}
-.landscape-rotated.info-open #side dl{top:52px;right:12px}
-.landscape-rotated.info-open #help{top:52px;right:170px}
-/* Landscape phone controls stay in the left rail. */
-body.mobile-mode{--rail:clamp(126px,24%,168px)}
-.mobile-mode #view,.mobile-mode.hide #view{inset:0 0 0 var(--rail)}
-.mobile-mode #side,.mobile-mode.hide #side{inset:0 auto 0 0;width:var(--rail);box-sizing:border-box;display:flex;flex-direction:column;gap:7px;overflow-y:auto;overflow-x:hidden;pointer-events:auto;background:var(--panel);border-right:1px solid var(--line);padding:8px;z-index:3;scrollbar-width:thin}
-.mobile-mode #mobileHeader{position:static;display:flex;flex-direction:column;align-items:stretch;gap:6px;pointer-events:auto;flex:none}
-.mobile-mode #mobileHeader > *{position:static;pointer-events:auto;height:auto;box-shadow:none}
-.mobile-mode #brand{display:flex;justify-content:flex-start;gap:6px;padding:3px;background:transparent;border:0}
-.mobile-mode #brandMark{width:38px;height:38px}
-.mobile-mode #brandText{display:inline;font-size:13px;white-space:nowrap}
-.mobile-mode #open,.mobile-mode #mobileMode,.mobile-mode #mobileInfo{position:static;width:100%;margin:0;min-height:32px;padding:5px 6px;font-size:12px}
-.mobile-mode #tools{position:static;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;padding:0;border:0;background:transparent;box-shadow:none;overflow:visible;flex:none}
-.mobile-mode #tools .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;flex-shrink:0}
-.mobile-mode #tools .row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.mobile-mode #tools button{white-space:normal;font-size:11px;min-height:30px;padding:4px 2px}
-.mobile-mode #sw{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-start;padding:3px 2px}
-.mobile-mode #tools #sw button{width:20px;height:20px;min-height:20px;padding:0}
-.mobile-mode #tools hr{display:block}
-.mobile-mode.info-open #name{display:block;font-size:11px;overflow-wrap:anywhere}
-.mobile-mode.info-open #side dl,.mobile-mode.info-open #help{position:static;display:grid;min-width:0;max-width:none;padding:4px 0;margin:0;border:0;box-shadow:none;background:transparent;font-size:11px}
-.mobile-mode.info-open #help{display:block}
-.mobile-mode #axes,.landscape-rotated #axes{left:calc(var(--rail) + 8px);bottom:8px;width:52px;height:52px}
-.landscape-rotated #side{padding-top:max(8px,env(safe-area-inset-right));padding-left:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-left))}
+#mobileMode{border:1px solid var(--line);color:var(--accent);font-weight:600}
+#mobileInfo,#rotateHint,#touchMove{display:none}
+#tools{display:flex;flex-direction:column;gap:8px}
 </style>
 </head>
 <body>
@@ -158,6 +81,7 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
   </div>
   <div id="help">Chuột trái: xoay<br>Chuột phải / giữa: di chuyển góc nhìn<br>Shift + kéo: di chuyển vật thể<br>Con lăn: thu phóng</div>
 </aside>
+
 <button id="toggle" aria-label="Ẩn hoặc hiện bảng điều khiển">☰</button>
 <div id="rotateHint">Xoay iPhone sang ngang để xem</div>
 <svg id="axes" width="70" height="70" viewBox="-35 -35 70 70"></svg>
@@ -256,76 +180,19 @@ function defaultModel(){
     show([new THREE.STLLoader().parse(bytes.buffer)],'spinner body.stl');
   }catch(e){sample();}
 }
-let mobile=false, moveTouch=false, touchDrag=null;
-function syncLandscape(){
-  const rotated=mobile&&window.innerHeight>window.innerWidth;
-  document.body.classList.toggle('landscape-rotated',rotated);
-  document.documentElement.classList.toggle('landscape-root',rotated);
-}
-function setMobile(on){
-  mobile=on;
-  document.body.classList.remove('hide','info-open');
-  document.body.classList.toggle('mobile-mode',on);
-  document.documentElement.classList.toggle('mobile-mode-root',on);
-  syncLandscape();
-  $('mobileMode').textContent=on?'Máy tính':'Chế độ iPhone';
-  $('mobileMode').setAttribute('aria-pressed',String(on));
-  $('mobileInfo').setAttribute('aria-expanded','false');
-  $('help').innerHTML=on
-    ?'1 ngón: xoay<br>2 ngón: thu phóng / di chuyển góc nhìn<br>Bật Kéo vật thể để di chuyển bằng 1 ngón'
-    :'Chuột trái: xoay<br>Chuột phải / giữa: di chuyển góc nhìn<br>Shift + kéo: di chuyển vật thể<br>Con lăn: thu phóng';
-  moveTouch=false;touchDrag=null;
-  $('touchMove').setAttribute('aria-pressed','false');
-  requestAnimationFrame(resize);
-}
-$('mobileMode').onclick=()=>setMobile(!mobile);
-// In the rotated layout, feed landscape coordinates to the orbit controls.
-const mappedPointers=new WeakSet();
-for(const type of ['pointerdown','pointermove','pointerup','pointercancel']){
-  document.addEventListener(type,e=>{
-    if(!document.body.classList.contains('landscape-rotated')||mappedPointers.has(e))return;
-    const x=e.clientY,y=window.innerWidth-e.clientX;
-    try{
-      Object.defineProperties(e,{
-        clientX:{value:x,configurable:true},clientY:{value:y,configurable:true},
-        pageX:{value:x,configurable:true},pageY:{value:y,configurable:true}
-      });
-      mappedPointers.add(e);
-    }catch(_){}
-  },true);
-}
-$('mobileInfo').onclick=()=>{
-  const open=document.body.classList.toggle('info-open');
-  $('mobileInfo').setAttribute('aria-expanded',String(open));
-};
-$('touchMove').onclick=()=>{
-  moveTouch=!moveTouch;touchDrag=null;
-  $('touchMove').setAttribute('aria-pressed',String(moveTouch));
-};
+$('mobileMode').onclick=()=>location.href='iphone.html';
 function moveModel(dx,dy){
   if(!model)return;
   const k=2*camera.position.distanceTo(controls.target)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,view.clientHeight);
-  const delta=new THREE.Vector3(dx*k,-dy*k,0).applyQuaternion(camera.quaternion);
-  model.position.add(delta);
+  model.position.add(new THREE.Vector3(dx*k,-dy*k,0).applyQuaternion(camera.quaternion));
 }
-view.addEventListener('pointerdown',e=>{
-  if(!mobile||!moveTouch||e.pointerType!=='touch')return;
-  e.stopPropagation();
-  if(!touchDrag){touchDrag={id:e.pointerId,x:e.clientX,y:e.clientY};view.setPointerCapture(e.pointerId);}
-},true);
-view.addEventListener('pointermove',e=>{
-  if(!touchDrag||e.pointerId!==touchDrag.id)return;
-  e.stopPropagation();
-  moveModel(e.clientX-touchDrag.x,e.clientY-touchDrag.y);
-  touchDrag.x=e.clientX;touchDrag.y=e.clientY;
-},true);
-for(const ev of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(ev,e=>{
-  if(touchDrag&&e.pointerId===touchDrag.id){e.stopPropagation();touchDrag=null;}
-},true);
 $('toggle').onclick=()=>{document.body.classList.toggle('hide');resize();};
 $('fit').onclick=()=>{const v=camera.position.clone().sub(controls.target);look(v.x,v.y,v.z);};
 $('home').onclick=()=>look(1,.8,1.4);
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>look(...b.dataset.v.split(',').map(Number)));
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+  look(...b.dataset.v.split(',').map(Number));
+  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+});
 function toggle(id,fn){$(id).onclick=()=>{const on=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',on);fn(on);};}
 toggle('wire',on=>mat.wireframe=on);
 toggle('edge',on=>model.traverse(o=>{if(o.isLineSegments)o.visible=on;}));
@@ -354,11 +221,10 @@ function resize(){
   renderer.setSize(view.clientWidth,view.clientHeight);camera.aspect=view.clientWidth/view.clientHeight;camera.updateProjectionMatrix();
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(view);
-const phone=matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=600&&Math.max(innerWidth,innerHeight)<=1000;
-if(phone)setMobile(true);
-addEventListener('resize',()=>{syncLandscape();resize();});
-addEventListener('orientationchange',()=>{syncLandscape();requestAnimationFrame(resize);});
-resize();defaultModel();
+if(matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=600&&Math.max(innerWidth,innerHeight)<=1000&&new URLSearchParams(location.search).get('desktop')!=='1'){
+  location.replace('iphone.html');
+}
+addEventListener('resize',resize);resize();defaultModel();
 (function loop(){
   requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);
   const q=camera.quaternion.clone().invert();
