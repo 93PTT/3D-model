@@ -332,7 +332,14 @@ html.mobile-mode-root{background:#191a1a}
 const $=id=>document.getElementById(id), view=$('view');
 const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(renderer.domElement);
-const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(35,1,.1,1e5);
+const scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,1e5);
+let orthoHalfHeight=1;
+function updateCameraFrustum(){
+  const aspect=Math.max(1,view.clientWidth)/Math.max(1,view.clientHeight);
+  camera.left=-orthoHalfHeight*aspect;camera.right=orthoHalfHeight*aspect;
+  camera.top=orthoHalfHeight;camera.bottom=-orthoHalfHeight;
+  camera.updateProjectionMatrix();
+}
 scene.add(new THREE.HemisphereLight(0xffffff,0x445566,.8),camera);
 const sun=new THREE.DirectionalLight(0xffffff,.55);sun.position.set(1,1,2);camera.add(sun);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
@@ -376,10 +383,12 @@ function show(geos,name,points=false){
 }
 function look(x,y,z){
   if(model)model.position.set(0,0,0);
-  const half=THREE.MathUtils.degToRad(camera.fov/2);
-  const d=radius/Math.sin(Math.atan(Math.tan(half)*Math.min(1,camera.aspect)))*1.15;
+  const aspect=Math.max(1,view.clientWidth)/Math.max(1,view.clientHeight);
+  orthoHalfHeight=radius*1.15/Math.min(1,aspect);
+  const d=radius*4||4;
+  camera.zoom=1;
   camera.position.set(x,y,z).setLength(d);
-  camera.near=d/100;camera.far=d*100;camera.updateProjectionMatrix();
+  camera.near=d/1000;camera.far=d*100;updateCameraFrustum();
   controls.target.set(0,0,0);controls.update();
 }
 function sample(){
@@ -707,7 +716,7 @@ $('touchMove').onclick=()=>{
 };
 function moveModel(dx,dy){
   if(!model)return;
-  const k=2*camera.position.distanceTo(controls.target)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(1,view.clientHeight);
+  const k=(camera.top-camera.bottom)/camera.zoom/Math.max(1,view.clientHeight);
   const delta=new THREE.Vector3(dx*k,-dy*k,0).applyQuaternion(camera.quaternion);
   model.position.add(delta);
 }
@@ -774,7 +783,7 @@ addEventListener('drop',e=>{e.preventDefault();$('drop').style.display='none';lo
 
 function resize(){
   if(!view.clientWidth||!view.clientHeight)return;
-  renderer.setSize(view.clientWidth,view.clientHeight);camera.aspect=view.clientWidth/view.clientHeight;camera.updateProjectionMatrix();
+  renderer.setSize(view.clientWidth,view.clientHeight);updateCameraFrustum();
 }
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(view);
 const phone=matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<=600&&Math.max(innerWidth,innerHeight)<=1000;
