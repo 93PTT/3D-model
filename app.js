@@ -38,6 +38,127 @@ const mat = new THREE.MeshStandardMaterial({
   polygonOffsetUnits: 1,
 });
 const lineMat = new THREE.LineBasicMaterial({ color: 0x10202f });
+const xrayLineMat = new THREE.LineBasicMaterial({
+  color: 0x78bafa,
+  transparent: true,
+  opacity: 0.9,
+  depthTest: false,
+  depthWrite: false,
+});
+let xrayEnabled = false;
+const xrayTransparency = 90;
+let lastSilhouetteDirection = null;
+const silhouetteCache = new WeakMap();
+
+// Find mesh edges where a front-facing triangle meets a back-facing one.
+// These edges form the changing outline of curved surfaces.
+function makeSilhouette(mesh) {
+  const geometry = mesh.geometry, position = geometry.getAttribute("position");
+  const index = geometry.getIndex(), count = index ? index.count : position.count;
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  const epsilon = Math.max(box.getSize(new THREE.Vector3()).length() * 1e-7, 1e-12);
+  const ids = new Map(), edges = new Map();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const u = new THREE.Vector3(), v = new THREE.Vector3();
+  function vertexId(i) {
+    const key = [
+      Math.round((position.getX(i) - box.min.x) / epsilon),
+      Math.round((position.getY(i) - box.min.y) / epsilon),
+      Math.round((position.getZ(i) - box.min.z) / epsilon),
+    ].join(",");
+    if (!ids.has(key)) ids.set(key, ids.size);
+    return ids.get(key);
+  }
+  for (let i = 0; i + 2 < count; i += 3) {
+    const tri = [0, 1, 2].map(j => index ? index.getX(i + j) : i + j);
+    a.fromBufferAttribute(position, tri[0]);
+    b.fromBufferAttribute(position, tri[1]);
+    c.fromBufferAttribute(position, tri[2]);
+    const normal = u.subVectors(b, a).cross(v.subVectors(c, a)).normalize().clone();
+    if (!normal.lengthSq()) continue;
+    const keys = tri.map(vertexId);
+    for (let j = 0; j < 3; j++) {
+      const k = (j + 1) % 3, x = keys[j], y = keys[k];
+      if (x === y) continue;
+      const key = x < y ? x + ":" + y : y + ":" + x;
+      const edge = edges.get(key);
+      if (edge) {
+        if (!edge.other) edge.other = normal;
+        else edge.nonManifold = true;
+      } else edges.set(key, { a: tri[j], b: tri[k], normal });
+    }
+  }
+  const paired = [...edges.values()].filter(e => e.other && !e.nonManifold);
+  const lines = new THREE.BufferGeometry();
+  lines.setAttribute("position", new THREE.Float32BufferAttribute(paired.length * 6, 3));
+  lines.setDrawRange(0, 0);
+  const outline = new THREE.LineSegments(lines, xrayLineMat);
+  outline.frustumCulled = false;
+  outline.userData.silhouette = true;
+  outline.renderOrder = 3;
+  mesh.add(outline);
+  return { position, paired, outline };
+}
+function updateSilhouettes() {
+  if (!xrayEnabled || !model) return;
+  // All imported mesh transforms are baked into their geometry.
+  const direction = new THREE.Vector3(0, 0, 1)
+    .applyQuaternion(camera.quaternion)
+    .applyQuaternion(model.quaternion.clone().invert());
+  if (lastSilhouetteDirection && direction.distanceToSquared(lastSilhouetteDirection) < 1e-10) return;
+  lastSilhouetteDirection = direction.clone();
+  for (const mesh of model.children) {
+    if (!mesh.isMesh) continue;
+    let data = silhouetteCache.get(mesh);
+    if (!data) {
+      data = makeSilhouette(mesh);
+      silhouetteCache.set(mesh, data);
+    }
+    const { position, paired, outline } = data;
+    outline.visible = true;
+    const out = outline.geometry.getAttribute("position");
+    let n = 0;
+    for (const edge of paired) {
+      if ((edge.normal.dot(direction) >= 0) === (edge.other.dot(direction) >= 0)) continue;
+      out.setXYZ(n++, position.getX(edge.a), position.getY(edge.a), position.getZ(edge.a));
+      out.setXYZ(n++, position.getX(edge.b), position.getY(edge.b), position.getZ(edge.b));
+    }
+    outline.geometry.setDrawRange(0, n);
+    out.needsUpdate = true;
+  }
+}
+function updateXrayOpacity() {
+  mat.opacity = xrayEnabled ? 1 - xrayTransparency / 100 : 1;
+}
+function updateModelEdges() {
+  if (!model) return;
+  const showEdges = xrayEnabled || $("edge").getAttribute("aria-pressed") === "true";
+  model.traverse((object) => {
+    if (!object.isLineSegments) return;
+    if (object.userData.silhouette) {
+      object.visible = xrayEnabled;
+      return;
+    }
+    object.visible = showEdges;
+    object.material = xrayEnabled ? xrayLineMat : lineMat;
+    object.renderOrder = xrayEnabled ? 2 : 0;
+  });
+}
+function setXray(enabled) {
+  xrayEnabled = enabled;
+  $("xray").setAttribute("aria-pressed", String(enabled));
+  mat.transparent = enabled;
+  updateXrayOpacity();
+  lastSilhouetteDirection = null;
+  mat.depthWrite = !enabled;
+  mat.needsUpdate = true;
+  if (enabled) {
+    mat.wireframe = false;
+    $("wire").setAttribute("aria-pressed", "false");
+  }
+  updateModelEdges();
+}
 let model = null,
   radius = 1;
 
@@ -94,6 +215,8 @@ function show(geos, name, points = false) {
     g.setAttribute("color", new THREE.BufferAttribute(col, 3));
   });
   scene.add(model);
+  lastSilhouetteDirection = null;
+  updateModelEdges();
   radius = s.length() / 2 || 1;
   const f = (n) => n.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
   $("length").textContent = f(Math.max(s.x, s.z)) + " mm";
@@ -213,6 +336,98 @@ function sceneGeometries(root, scale = 1) {
     out.push(g);
   });
   return out;
+}
+
+// Smooth 3MF shading across connected, shallow-angle edges only.
+// Keep sharp edges and separate mesh components independent.
+function smooth3mfNormals(input, creaseDegrees = 40) {
+  const g = input.index ? input.toNonIndexed() : input.clone();
+  const p = g.getAttribute("position");
+  if (!p || p.count < 3) return g;
+  g.computeBoundingBox();
+  const box = g.boundingBox;
+  const tolerance = Math.max(box.getSize(new THREE.Vector3()).length() * 1e-7, 1e-12);
+  const vertexIds = new Int32Array(p.count);
+  const vertices = new Map();
+  const parent = Int32Array.from({ length: p.count }, (_, i) => i);
+  const faceNormals = new Float64Array(p.count * 3);
+  const weights = new Float64Array(p.count);
+  const edges = new Map();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const u = new THREE.Vector3(), v = new THREE.Vector3(), n = new THREE.Vector3();
+
+  function find(i) {
+    while (parent[i] !== i) {
+      parent[i] = parent[parent[i]];
+      i = parent[i];
+    }
+    return i;
+  }
+  function join(i, j) {
+    parent[find(i)] = find(j);
+  }
+  for (let i = 0; i < p.count; i++) {
+    const key = [
+      Math.round((p.getX(i) - box.min.x) / tolerance),
+      Math.round((p.getY(i) - box.min.y) / tolerance),
+      Math.round((p.getZ(i) - box.min.z) / tolerance),
+    ].join(",");
+    if (!vertices.has(key)) vertices.set(key, vertices.size);
+    vertexIds[i] = vertices.get(key);
+  }
+  function cornerAngle(origin, first, second) {
+    u.subVectors(first, origin);
+    v.subVectors(second, origin);
+    const dot = u.dot(v);
+    return Math.atan2(n.crossVectors(u, v).length(), dot);
+  }
+  for (let i = 0; i + 2 < p.count; i += 3) {
+    a.fromBufferAttribute(p, i);
+    b.fromBufferAttribute(p, i + 1);
+    c.fromBufferAttribute(p, i + 2);
+    const normal = new THREE.Vector3().subVectors(b, a)
+      .cross(new THREE.Vector3().subVectors(c, a));
+    if (normal.lengthSq() === 0) continue;
+    normal.normalize();
+    normal.toArray(faceNormals, i * 3);
+    weights[i] = cornerAngle(a, b, c);
+    weights[i + 1] = cornerAngle(b, c, a);
+    weights[i + 2] = cornerAngle(c, a, b);
+    for (let j = 0; j < 3; j++) {
+      let x = i + j, y = i + (j + 1) % 3;
+      if (vertexIds[x] === vertexIds[y]) continue;
+      if (vertexIds[x] > vertexIds[y]) [x, y] = [y, x];
+      const key = vertexIds[x] + ":" + vertexIds[y];
+      const list = edges.get(key) || [];
+      list.push([x, y, i]);
+      edges.set(key, list);
+    }
+  }
+  const limit = Math.cos(THREE.MathUtils.degToRad(creaseDegrees));
+  for (const list of edges.values()) {
+    // Leave boundaries and non-manifold edges sharp.
+    if (list.length !== 2) continue;
+    const [e, f] = list;
+    a.fromArray(faceNormals, e[2] * 3);
+    b.fromArray(faceNormals, f[2] * 3);
+    if (a.dot(b) >= limit) {
+      join(e[0], f[0]);
+      join(e[1], f[1]);
+    }
+  }
+  const sums = new Float64Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const root = find(i) * 3;
+    const face = (i - i % 3) * 3;
+    for (let k = 0; k < 3; k++) sums[root + k] += faceNormals[face + k] * weights[i];
+  }
+  const normals = new THREE.Float32BufferAttribute(p.count * 3, 3);
+  for (let i = 0; i < p.count; i++) {
+    n.fromArray(sums, find(i) * 3).normalize();
+    normals.setXYZ(i, n.x, n.y, n.z);
+  }
+  g.setAttribute("normal", normals);
+  return g;
 }
 // 4. CAD and SolidWorks import
 // CAD tessellation runs in a worker so the viewer remains interactive.
@@ -462,6 +677,13 @@ async function load(file, options = {}) {
         }
       }
       geos = sceneGeometries(root);
+      if (ext === "3mf") {
+        geos = geos.map((geometry) => {
+          const smoothed = smooth3mfNormals(geometry);
+          geometry.dispose();
+          return smoothed;
+        });
+      }
     } else if (ext === "fbx") {
       const Loader = await threeLoader("FBXLoader");
       geos = sceneGeometries(
@@ -856,12 +1078,12 @@ function toggle(id, fn) {
     fn(on);
   };
 }
-toggle("wire", (on) => (mat.wireframe = on));
-toggle("edge", (on) =>
-  model.traverse((o) => {
-    if (o.isLineSegments) o.visible = on;
-  }),
-);
+toggle("wire", (on) => {
+  if (on && xrayEnabled) setXray(false);
+  mat.wireframe = on;
+});
+toggle("edge", updateModelEdges);
+toggle("xray", setXray);
 toggle("spin", (on) => (controls.autoRotate = on));
 [
   "#f28c28",
@@ -952,6 +1174,7 @@ defaultModel();
 (function loop() {
   requestAnimationFrame(loop);
   controls.update();
+  updateSilhouettes();
   renderer.render(scene, camera);
   const q = camera.quaternion.clone().invert();
   $("axes").innerHTML = [
