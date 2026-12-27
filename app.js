@@ -22,6 +22,11 @@ camera.add(sun);
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
 // Stop immediately when the pointer or touch is released.
 controls.enableDamping = false;
+controls.enableRotate = false;
+controls.touches.ONE = null;
+controls.touches.TWO = null;
+controls.minZoom = 0.05;
+controls.maxZoom = 100;
 controls.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
 const mat = new THREE.MeshStandardMaterial({
   color: 0xf28c28,
@@ -96,8 +101,9 @@ function show(geos, name, points = false) {
   $("height").textContent = f(s.y) + " mm";
   look(1, 0.8, 1.4);
 }
-function look(x, y, z) {
+function look(x, y, z, resetOrientation = true) {
   if (model) model.position.set(0, 0, 0);
+  if (model && resetOrientation) model.quaternion.identity();
   const aspect = Math.max(1, view.clientWidth) / Math.max(1, view.clientHeight);
   orthoHalfHeight = (radius * 1.15) / Math.min(1, aspect);
   const d = radius * 4 || 4;
@@ -694,6 +700,82 @@ function moveModel(dx, dy) {
   );
   model.position.add(delta);
 }
+
+// Rotate about the model's centered origin in 5-degree increments.
+const rotationStep = THREE.MathUtils.degToRad(5);
+const pixelsPerStep = 10;
+const rotationPointers = new Map();
+let rotationRemainder = new THREE.Vector2();
+const canvas = renderer.domElement;
+
+function rotateFromDrag(dx, dy) {
+  if (!model) return;
+  rotationRemainder.add(new THREE.Vector2(dx, dy));
+  while (rotationRemainder.length() >= pixelsPerStep) {
+    const direction = rotationRemainder.clone().normalize();
+    // Snap the drag direction to the nearest 5 degrees on the screen.
+    const angle = Math.round(Math.atan2(direction.y, direction.x) / rotationStep) * rotationStep;
+    const sx = Math.cos(angle), sy = Math.sin(angle);
+    const axis = new THREE.Vector3(sy, sx, 0)
+      .applyQuaternion(camera.quaternion).normalize();
+    model.rotateOnWorldAxis(axis, rotationStep);
+    rotationRemainder.addScaledVector(direction, -pixelsPerStep);
+    if (selectedView) clearSelectedView();
+  }
+}
+
+function touchPair() {
+  const [a, b] = [...rotationPointers.values()];
+  if (!a || !b) return null;
+  return {
+    center: new THREE.Vector2((a.x + b.x) / 2, (a.y + b.y) / 2),
+    distance: Math.hypot(a.x - b.x, a.y - b.y),
+  };
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch" && (e.button !== 0 || e.shiftKey)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  rotationPointers.set(e.pointerId, new THREE.Vector2(e.clientX, e.clientY));
+  rotationRemainder.set(0, 0);
+  canvas.setPointerCapture(e.pointerId);
+}, true);
+
+canvas.addEventListener("pointermove", (e) => {
+  const previous = rotationPointers.get(e.pointerId);
+  if (!previous) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const before = rotationPointers.size >= 2 ? touchPair() : null;
+  const next = new THREE.Vector2(e.clientX, e.clientY);
+  rotationPointers.set(e.pointerId, next);
+  if (before) {
+    const after = touchPair();
+    if (after && before.distance > 0 && after.distance > 0) {
+      camera.zoom = THREE.MathUtils.clamp(camera.zoom * after.distance / before.distance, controls.minZoom, controls.maxZoom);
+      camera.updateProjectionMatrix();
+      const delta = after.center.clone().sub(before.center);
+      const k = (camera.top - camera.bottom) / camera.zoom / Math.max(1, view.clientHeight);
+      const pan = new THREE.Vector3(-delta.x * k, delta.y * k, 0).applyQuaternion(camera.quaternion);
+      camera.position.add(pan);
+      controls.target.add(pan);
+      controls.update();
+    }
+    rotationRemainder.set(0, 0);
+  } else {
+    rotateFromDrag(next.x - previous.x, next.y - previous.y);
+  }
+}, true);
+
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(type, (e) => {
+    if (!rotationPointers.has(e.pointerId)) return;
+    e.stopImmediatePropagation();
+    rotationPointers.delete(e.pointerId);
+    rotationRemainder.set(0, 0);
+  }, true);
+}
 view.addEventListener(
   "pointerdown",
   (e) => {
@@ -734,7 +816,7 @@ $("toggle").onclick = () => {
 };
 $("fit").onclick = () => {
   const v = camera.position.clone().sub(controls.target);
-  look(v.x, v.y, v.z);
+  look(v.x, v.y, v.z, false);
 };
 $("home").onclick = () => look(1, 0.8, 1.4);
 const viewButtons = [...document.querySelectorAll("[data-v]")];
