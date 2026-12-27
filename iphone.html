@@ -144,6 +144,79 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
 #colorDock #sw button{width:21px;height:21px;min-height:0;padding:0;flex:none}
 .landscape-rotated #colorDock{top:max(8px,env(safe-area-inset-right))}
 .landscape-rotated #viewRail{max-height:calc(100% - 16px)}
+/* Phone layout: viewport on the left, controls on the right. */
+body.mobile-mode{
+  --panel-width:clamp(150px,28%,230px);
+  --bg:#191a1a;--panel:#202121;--ink:#ededed;--mute:#a4a4a4;
+  --line:#454646;--accent:#65aff5;
+  color-scheme:dark;background:var(--bg);color:var(--ink);
+  font-family:Arial,system-ui,sans-serif;
+}
+html.mobile-mode-root{background:#191a1a}
+.mobile-mode #view,.mobile-mode.hide #view{
+  inset:8px var(--panel-width) 8px 8px;
+  border:1px solid var(--line);border-right:0;border-radius:15px 0 0 15px;
+}
+.mobile-mode #side,.mobile-mode.hide #side{
+  inset:8px 8px 8px auto;width:var(--panel-width);
+  padding:10px 11px;gap:8px;overflow-y:auto;overflow-x:hidden;
+  background:var(--bg);border:1px solid var(--line);border-radius:0 15px 15px 0;
+  z-index:3;
+}
+.mobile-mode #side #mobileHeader{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:none;
+}
+.mobile-mode #side #brand,.mobile-mode #side #open{grid-column:1 / -1}
+.mobile-mode #side #brand{padding:0;background:none;border:0;justify-content:flex-start;gap:7px}
+.mobile-mode #brandMark{width:27px;height:27px}
+.mobile-mode #brandText{font-size:15px;font-weight:700}
+.mobile-mode #side #open,.mobile-mode #side #mobileMode,.mobile-mode #side #mobileInfo{
+  width:100%;min-height:30px;padding:5px 4px;border-radius:9px;font-size:12px;
+}
+.mobile-mode #side #open{background:#c2500a;border-color:#c2500a;color:#fff}
+.mobile-mode #side button:not(#brand):not(#open),.mobile-mode #viewRail button{
+  background:#222323;color:var(--ink);border:1px solid var(--line);box-shadow:none;
+}
+.mobile-mode #side #mobileMode,.mobile-mode #viewRail button[aria-pressed=true]{
+  color:var(--accent);border-color:#285477;background:#1b2a36;
+}
+.mobile-mode #side #viewRail{
+  position:static;transform:none;display:flex;flex-direction:column;
+  gap:8px;max-height:none;overflow:visible;flex:none;
+}
+.control-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.control-group .group-title{
+  grid-column:1 / -1;color:var(--mute);font-size:12px;font-weight:400;
+}
+.mobile-mode #side #viewRail button{
+  width:100%;min-width:0;min-height:29px;padding:4px 3px;
+  font-size:12px;line-height:1.25;border-radius:9px;white-space:normal;
+}
+.control-group #home{grid-column:1 / -1}
+.mobile-mode #side #tools{gap:5px}
+.mobile-mode #side #tools hr{display:none}
+.mobile-mode #side #tools #sample{font-size:12px;border-radius:9px}
+.mobile-mode #side #tools .row{grid-template-columns:1fr}
+.mobile-mode #colorDock{
+  left:calc((100% - var(--panel-width))/2);top:18px;
+  display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;
+}
+.mobile-mode #colorDock #sw{padding:7px 10px;gap:8px;border:1px solid var(--line);border-radius:24px;background:var(--bg)}
+.mobile-mode #colorDock #sw button{width:22px;height:22px}
+.mobile-mode #colorDock #touchMove{
+  position:static;display:grid;place-items:center;width:38px;height:38px;
+  padding:0;border:1px solid var(--line);border-radius:9px;background:var(--bg);
+  color:var(--ink);box-shadow:none;
+}
+.mobile-mode #colorDock #touchMove[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.mobile-mode #side #viewRail .control-group button[aria-pressed=true]{
+  color:var(--accent);border-color:#285477;background:#1b2a36;
+}
+.landscape-rotated #side,.landscape-rotated.hide #side{
+  inset:8px 8px 8px auto;padding:10px 11px;
+}
+.landscape-rotated #colorDock{top:18px;right:auto}
+.mobile-mode #axes{display:none}
 </style>
 </head>
 <body>
@@ -158,6 +231,20 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
   <button id="mobileMode" aria-pressed="false">Chế độ iPhone</button>
   <button id="mobileInfo" aria-expanded="false">Thông tin</button>
   </div>
+  <nav id="viewRail" aria-label="Điều khiển vùng 3D">
+    <div class="control-group"><span class="group-title">Góc nhìn</span>
+      <button data-v="0,0,1">Trước</button><button data-v="0,0,-1">Sau</button>
+      <button data-v="0,1,0.001">Trên</button><button data-v="0,-1,0.001">Dưới</button>
+      <button data-v="-1,0,0">Trái</button><button data-v="1,0,0">Phải</button>
+    </div>
+    <div class="control-group"><span class="group-title">Hiển thị</span>
+      <button id="edge" aria-pressed="false">Cạnh</button>
+      <button id="wire" aria-pressed="false">Lưới</button>
+      <button id="spin" aria-pressed="false">Xoay</button>
+      <button id="fit">Vừa khung</button>
+      <button id="home">Mặc định</button>
+    </div>
+  </nav>
   <div id="tools">
   <hr>
   <span id="name"></span>
@@ -166,24 +253,15 @@ body.mobile-mode{--rail:clamp(126px,24%,168px)}
     <dt>Đỉnh</dt><dd id="nv"></dd><dt>Tam giác</dt><dd id="nt"></dd>
   </dl>
   <div class="row"><button id="sample">Mẫu</button></div>
-  <button id="touchMove" aria-pressed="false">Kéo vật thể</button>
   </div>
   <div id="help">Chuột trái: xoay<br>Chuột phải / giữa: di chuyển góc nhìn<br>Shift + kéo: di chuyển vật thể<br>Con lăn: thu phóng</div>
 </aside>
-<div id="colorDock" aria-label="Bảng màu"><div id="sw" aria-label="Màu vật thể"></div></div>
-<nav id="viewRail" aria-label="Góc nhìn 3D">
-  <button id="fit">Vừa màn hình</button>
-  <button id="home">Mặc định</button>
-  <button id="edge" aria-pressed="false">Cạnh</button>
-  <button id="wire" aria-pressed="false">Lưới</button>
-  <button id="spin" aria-pressed="false">Xoay</button>
-  <button data-v="0,0,1">Trước</button>
-  <button data-v="0,0,-1">Sau</button>
-  <button data-v="0,1,0.001">Trên</button>
-  <button data-v="0,-1,0.001">Dưới</button>
-  <button data-v="-1,0,0">Trái</button>
-  <button data-v="1,0,0">Phải</button>
-</nav>
+<div id="colorDock" aria-label="Công cụ và bảng màu">
+  <button id="touchMove" aria-pressed="false" title="Kéo vật thể" aria-label="Kéo vật thể">
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
+  </button>
+  <div id="sw" aria-label="Màu vật thể"></div>
+</div>
 <button id="toggle" aria-label="Ẩn hoặc hiện bảng điều khiển">☰</button>
 <div id="rotateHint">Xoay iPhone sang ngang để xem</div>
 <svg id="axes" width="70" height="70" viewBox="-35 -35 70 70"></svg>
