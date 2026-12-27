@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="surface" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#263642"/>
+      <stop offset="1" stop-color="#19242e"/>
+    </linearGradient>
+    <linearGradient id="wire" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffad46"/>
+      <stop offset=".55" stop-color="#ff9026"/>
+      <stop offset="1" stop-color="#f47517"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#surface)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="108.5" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="3"/>
+  <g fill="none" stroke="url(#wire)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 72 416 164 416 348 256 440 96 348 96 164Z"/>
+    <path d="M256 72V151L96 164 169 315 256 151 343 315 416 164 256 151"/>
+    <path d="M96 348 169 315H343L416 348M169 315 256 440 343 315"/>
+  </g>
+  <g fill="#fff1df">
+    <circle cx="256" cy="151" r="21"/>
+    <circle cx="169" cy="315" r="21"/>
+    <circle cx="343" cy="315" r="21"/>
+  </g>
+</svg>
