@@ -195,7 +195,6 @@ html.mobile-mode-root{background:#191a1a}
 .control-group #home{grid-column:1 / -1}
 .mobile-mode #side #tools{gap:5px}
 .mobile-mode #side #tools hr{display:none}
-.mobile-mode #side #tools #sample{font-size:12px;border-radius:9px}
 .mobile-mode #side #tools .row{grid-template-columns:1fr}
 .mobile-mode #colorDock{
   left:calc((100% - var(--panel-width))/2);top:18px;
@@ -209,8 +208,24 @@ html.mobile-mode-root{background:#191a1a}
   color:var(--ink);box-shadow:none;
 }
 .mobile-mode #colorDock #touchMove[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.mobile-mode #colorDock{
+  gap:6px;justify-content:center;max-width:calc(100% - var(--panel-width) - 20px);
+  flex-wrap:wrap;
+}
+.mobile-mode #colorDock .tool-icon,.mobile-mode #colorDock #touchMove{
+  position:static;display:grid;place-items:center;flex:none;
+  width:34px;height:34px;padding:0;border:1px solid var(--line);
+  border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:none;
+}
+.mobile-mode #colorDock .tool-icon[aria-pressed=true],.mobile-mode #colorDock #touchMove[aria-pressed=true]{
+  color:var(--accent);border-color:var(--accent);background:#1b2a36;
+}
 .mobile-mode #side #viewRail .control-group button[aria-pressed=true]{
   color:var(--accent);border-color:#285477;background:#1b2a36;
+}
+.mobile-mode #side #viewRail [data-v][aria-pressed=true]{
+  color:#83c4ff;border-color:#287bc2;background:#18344b;
+  box-shadow:0 0 0 1px #287bc255 inset;font-weight:600;
 }
 .landscape-rotated #side,.landscape-rotated.hide #side{
   inset:8px 8px 8px auto;padding:10px 11px;
@@ -237,13 +252,6 @@ html.mobile-mode-root{background:#191a1a}
       <button data-v="0,1,0.001">Trên</button><button data-v="0,-1,0.001">Dưới</button>
       <button data-v="-1,0,0">Trái</button><button data-v="1,0,0">Phải</button>
     </div>
-    <div class="control-group"><span class="group-title">Hiển thị</span>
-      <button id="edge" aria-pressed="false">Cạnh</button>
-      <button id="wire" aria-pressed="false">Lưới</button>
-      <button id="spin" aria-pressed="false">Xoay</button>
-      <button id="fit">Vừa khung</button>
-      <button id="home">Mặc định</button>
-    </div>
   </nav>
   <div id="tools">
   <hr>
@@ -252,11 +260,25 @@ html.mobile-mode-root{background:#191a1a}
     <dt>Rộng (X)</dt><dd id="dx"></dd><dt>Cao (Y)</dt><dd id="dy"></dd><dt>Sâu (Z)</dt><dd id="dz"></dd>
     <dt>Đỉnh</dt><dd id="nv"></dd><dt>Tam giác</dt><dd id="nt"></dd>
   </dl>
-  <div class="row"><button id="sample">Mẫu</button></div>
   </div>
   <div id="help">Chuột trái: xoay<br>Chuột phải / giữa: di chuyển góc nhìn<br>Shift + kéo: di chuyển vật thể<br>Con lăn: thu phóng</div>
 </aside>
 <div id="colorDock" aria-label="Công cụ và bảng màu">
+  <button class="tool-icon" id="edge" aria-pressed="false" title="Cạnh" aria-label="Cạnh">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>
+  </button>
+  <button class="tool-icon" id="wire" aria-pressed="false" title="Lưới" aria-label="Lưới">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3 6 21M14 3l-2 18M20 3l-2 18M3 8h18M2 15h18"/></svg>
+  </button>
+  <button class="tool-icon" id="spin" aria-pressed="false" title="Tự xoay" aria-label="Tự xoay">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></svg>
+  </button>
+  <button class="tool-icon" id="fit" title="Vừa khung" aria-label="Vừa khung">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg>
+  </button>
+  <button class="tool-icon" id="home" title="Mặc định" aria-label="Mặc định">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 3 9M3 4v6h6"/><path d="M12 7v5l3 2"/></svg>
+  </button>
   <button id="touchMove" aria-pressed="false" title="Kéo vật thể" aria-label="Kéo vật thể">
     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg>
   </button>
@@ -351,7 +373,6 @@ async function load(file){
 }
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value='';};
-$('sample').onclick=sample;
 $('brand').onclick=()=>location.reload();
 function defaultModel(){
   try{
@@ -429,9 +450,24 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])view.addEvent
 $('toggle').onclick=()=>{document.body.classList.toggle('hide');resize();};
 $('fit').onclick=()=>{const v=camera.position.clone().sub(controls.target);look(v.x,v.y,v.z);};
 $('home').onclick=()=>look(1,.8,1.4);
-document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{
+const viewButtons=[...document.querySelectorAll('[data-v]')];
+let selectedView=null,selectedOrientation=null;
+function clearSelectedView(){
+  selectedView=null;selectedOrientation=null;
+  viewButtons.forEach(b=>b.setAttribute('aria-pressed','false'));
+}
+clearSelectedView();
+viewButtons.forEach(b=>b.onclick=()=>{
   look(...b.dataset.v.split(',').map(Number));
-  document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  selectedView=b;
+  selectedOrientation=camera.quaternion.clone();
+  viewButtons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+});
+controls.addEventListener('change',()=>{
+  // Zooming and panning keep the selected view. Rotating clears it.
+  if(selectedView&&selectedOrientation&&camera.quaternion.angleTo(selectedOrientation)>0.012){
+    clearSelectedView();
+  }
 });
 function toggle(id,fn){$(id).onclick=()=>{const on=$(id).getAttribute('aria-pressed')!=='true';$(id).setAttribute('aria-pressed',on);fn(on);};}
 toggle('wire',on=>mat.wireframe=on);
